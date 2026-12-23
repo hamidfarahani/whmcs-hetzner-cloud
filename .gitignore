@@ -1,0 +1,5 @@
+/vendor/
+/.phpunit.cache/
+/modules/servers/hetznercloud/novnc/
+.env
+.DS_Store
