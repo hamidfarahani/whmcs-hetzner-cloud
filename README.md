@@ -23,7 +23,7 @@ Use a separate Hetzner project for WHMCS, so that the token cannot reach your ot
 
 ## Configure a product
 
-Create a product of type **Server/VPS**. On the **Module Settings** tab, choose **Hetzner Cloud** and your server group, then set:
+Create a product of type **Other**. (**Server/VPS** also works, but its order form asks customers for a root password and nameservers, which this module does not use.) On the **Module Settings** tab, choose **Hetzner Cloud** and your server group, then set:
 
 | Setting | Purpose |
 | --- | --- |
@@ -67,6 +67,22 @@ Add the label `whmcs-service=s<service ID>` to the server in the Hetzner Console
 Hetzner provides the console as a VNC WebSocket address, which browsers cannot open directly. By default, customers see that address and its password, for use in a compatible VNC client.
 
 To show the console inside the client area, download a [noVNC release](https://github.com/novnc/noVNC/releases) and copy its `core` and `vendor` directories to `modules/servers/hetznercloud/novnc/`.
+
+## Automatic prices
+
+Price sync sets the price of every recurring Hetzner Cloud product to the current cost of its server and IPv4 address plus a margin. It runs with the WHMCS daily cron and is off by default.
+
+1. Copy `pricing.example.php` to `pricing.php` in the module directory. Set the margin, but leave `enabled` as `false`.
+2. Preview the result. This changes nothing: `php scripts/price_sync.php /path/to/whmcs`
+3. Set `enabled` to `true`, then open any Hetzner Cloud product in WHMCS and click **Save Changes**, so that WHMCS loads the module's hook.
+
+- Your WHMCS currencies must include the one Hetzner bills you in. Prices are converted with the WHMCS exchange rates.
+- Every enabled billing cycle is updated, without a discount for longer cycles. Disabled cycles stay disabled.
+- If a price would move by more than `max_change` percent, the product keeps its prices and you get an email.
+- If the Hetzner API cannot be reached, nothing changes and you get an email.
+- When a type is sold out in the product's location, sales are paused with WHMCS stock control and resumed later. Products that already use stock control are left alone. Hetzner does not guarantee this information.
+- Existing services keep their price. You get an email when one no longer covers its cost.
+- Products that let customers choose the server type or location are skipped.
 
 ## Troubleshooting
 

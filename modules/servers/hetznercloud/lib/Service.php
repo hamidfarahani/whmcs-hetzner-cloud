@@ -84,6 +84,17 @@ final class Service
         $this->properties()->save($properties);
     }
 
+    /** Service properties only reach a custom field, but emails read the service's own IP column. */
+    public function saveIp(string $ip): void
+    {
+        $this->save(['Dedicated IP' => $ip]);
+        if ((int) ($this->params['addonId'] ?? 0) === 0 && class_exists('\WHMCS\Database\Capsule')) {
+            \WHMCS\Database\Capsule::table('tblhosting')
+                ->where('id', (int) ($this->params['serviceid'] ?? 0))
+                ->update(['dedicatedip' => $ip]);
+        }
+    }
+
     private function property(string $name): string
     {
         return trim((string) $this->properties()->get($name));

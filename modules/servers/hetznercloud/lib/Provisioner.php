@@ -156,7 +156,8 @@ final class Provisioner
             );
         }
 
-        $this->service->save([Service::SERVER_ID => '', Service::STATE => '', 'Dedicated IP' => '']);
+        $this->service->save([Service::SERVER_ID => '', Service::STATE => '']);
+        $this->service->saveIp('');
     }
 
     /** Rescales the server, which Hetzner only allows while it is off, then restores its power state. */
@@ -296,10 +297,8 @@ final class Provisioner
     {
         // The ID goes first and alone: losing it would orphan a billed server.
         $this->service->save([Service::SERVER_ID => (string) $server['id'], Service::STATE => '']);
-        $this->service->save([
-            'Dedicated IP' => (string) ($server['public_net']['ipv4']['ip']
-                ?? $server['public_net']['ipv6']['ip'] ?? ''),
-        ]);
+        $this->service->saveIp((string) ($server['public_net']['ipv4']['ip']
+            ?? $server['public_net']['ipv6']['ip'] ?? ''));
     }
 
     /** @return array<string, string> */

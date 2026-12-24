@@ -17,14 +17,7 @@ use HetznerCloud\ClientArea;
 use HetznerCloud\Module;
 use HetznerCloud\Provisioner;
 
-spl_autoload_register(static function (string $class): void {
-    if (str_starts_with($class, 'HetznerCloud\\')) {
-        $file = __DIR__ . '/lib/' . substr($class, strlen('HetznerCloud\\')) . '.php';
-        if (is_file($file)) {
-            require_once $file;
-        }
-    }
-});
+require_once __DIR__ . '/lib/autoload.php';
 
 function hetznercloud_MetaData(): array
 {
